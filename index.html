@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101a2c"><meta name="description" content="PhoneBoss AI 二手手机经营管理">
+<link rel="manifest" href="manifest.webmanifest">
+<title>PhoneBoss AI</title>
+<style>
+:root{--bg:#f3f6fb;--panel:#fff;--ink:#182338;--muted:#718096;--navy:#101a2c;--blue:#2864dc;--line:#e5eaf2;--green:#e4f6eb;--red:#fff0ed;--gold:#fff5d9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif}
+header{background:var(--navy);color:#fff;padding:18px max(18px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:4}
+.brand{font-weight:800;font-size:20px;letter-spacing:.2px}.brand span{color:#7da8ff}.sub{font-size:12px;color:#b9c6da;margin-top:3px}
+.wrap{max-width:1180px;margin:auto;padding:20px 18px 90px}.nav{display:flex;gap:8px;overflow:auto;padding:3px 0 15px}
+.nav button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;white-space:nowrap;color:#536176;font-weight:650}
+.nav button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+h1{font-size:25px;margin:8px 0 5px}h2{font-size:18px;margin:0 0 14px}.muted{color:var(--muted)}.small{font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 4px 16px #18233808}
+.metric{font-size:25px;font-weight:800;margin-top:9px}.metric-label{font-size:13px;color:var(--muted)}
+.section{display:none}.section.active{display:block}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.actions{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{cursor:pointer;border:0;border-radius:11px;padding:10px 14px;font-weight:700;background:var(--blue);color:#fff}
+button.secondary,.btn.secondary{background:#eef3fb;color:#30415c;border:1px solid var(--line)}
+button.danger{background:#fff0ed;color:#b33a2b;border:1px solid #ffd7d0}
+input,select,textarea{width:100%;border:1px solid #dce3ed;border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink);font:inherit}
+label{display:block;font-size:13px;color:#536176;font-weight:650;margin:0 0 6px}.field{margin-bottom:12px}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:13px;background:#fff}table{width:100%;border-collapse:collapse;min-width:720px}th,td{text-align:left;padding:12px 13px;border-bottom:1px solid var(--line);font-size:13px}th{background:#f7f9fc;color:#526176;font-weight:750}tr:last-child td{border-bottom:0}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf3ff;color:#2859ac;font-size:12px;font-weight:700}.tag.warn{background:var(--gold);color:#8b6200}.tag.bad{background:var(--red);color:#b33a2b}.tag.good{background:var(--green);color:#247444}
+.notice{padding:13px 15px;border-radius:12px;background:#eef4ff;color:#31517e;font-size:13px;line-height:1.6;margin:12px 0}
+.empty{text-align:center;padding:28px;color:var(--muted)}.result{background:#f0f6ff;border:1px solid #d8e7ff;border-radius:14px;padding:15px;margin-top:12px}
+.result strong{font-size:24px;color:#1e55b5}.hidden{display:none!important}
+footer{margin-top:25px;color:var(--muted);font-size:12px;text-align:center}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:14px 13px 85px}header{padding:14px}.formgrid{grid-template-columns:1fr}h1{font-size:22px}.metric{font-size:22px}}
+</style></head>
+<body>
+<header><div><div class="brand">PhoneBoss <span>AI</span></div><div class="sub">二手手机经营管理 · 个人专业版</div></div><div class="small" id="syncState">本机演示数据</div></header>
+<main class="wrap">
+<nav class="nav" id="nav">
+<button class="active" data-tab="home">经营首页</button><button data-tab="inventory">手机库存</button><button data-tab="estimate">智能估价</button><button data-tab="inspection">验机记录</button><button data-tab="sales">销售利润</button><button data-tab="backup">数据与同步</button>
+</nav>
+<section id="home" class="section active">
+<div class="row"><div><h1>经营总览</h1><div class="muted small">把每台手机的成本、状态和利润管清楚。</div></div><button onclick="showTab('inventory')">＋ 登记手机</button></div>
+<div class="grid" style="margin-top:17px">
+<div class="card"><div class="metric-label">当前在库台数</div><div class="metric" id="mStock">0</div></div>
+<div class="card"><div class="metric-label">库存成本金额</div><div class="metric" id="mCost">¥0</div></div>
+<div class="card"><div class="metric-label">累计销售额</div><div class="metric" id="mRevenue">¥0</div></div>
+<div class="card"><div class="metric-label">累计实际净利润</div><div class="metric" id="mProfit">¥0</div></div>
+</div>
+<div class="grid" style="margin-top:13px">
+<div class="card"><div class="metric-label">超过 30 天待复评</div><div class="metric" id="mOld">0</div></div>
+<div class="card"><div class="metric-label">已售出设备</div><div class="metric" id="mSold">0</div></div>
+<div class="card"><div class="metric-label">平均库龄（天）</div><div class="metric" id="mAge">0</div></div>
+<div class="card"><div class="metric-label">最低目标利润</div><div class="metric">¥200</div></div>
+</div>
+<div class="card" style="margin-top:15px"><div class="row"><h2>库存预警</h2><span class="tag warn">超过 30 天提醒</span></div><div id="alerts" class="muted small">目前没有逾期库存。</div></div>
+<div class="notice">经营策略：每台手机目标利润至少 ¥200；优先保证利润。最高收购价按预计成交价扣除各项成本和目标利润计算。所有行情价格请以你掌握的近期真实成交为准。</div>
+</section>
+<section id="inventory" class="section">
+<div class="row"><div><h1>手机库存</h1><div class="muted small">每台设备一个内部编号，建议如 PB-202612-001。</div></div><button onclick="toggleForm('invForm')">＋ 新增设备</button></div>
+<div id="invForm" class="card hidden" style="margin:15px 0"><h2>登记手机</h2><div class="formgrid">
+<div class="field"><label>内部编号 *</label><input id="i_id" placeholder="PB-202612-001"></div><div class="field"><label>品牌</label><select id="i_brand"><option>Apple</option><option>华为</option><option>小米</option><option>Redmi</option><option>OPPO</option><option>vivo</option><option>其他</option></select></div>
+<div class="field"><label>型号</label><input id="i_model" placeholder="iPhone 15 Pro"></div><div class="field"><label>容量</label><input id="i_capacity" placeholder="256GB"></div>
+<div class="field"><label>成色</label><select id="i_condition"><option>全新</option><option>99新</option><option>95新</option><option>9成新</option><option>8成新</option><option>其他</option></select></div><div class="field"><label>电池健康度（%）</label><input id="i_battery" type="number" min="0" max="100" placeholder="例如 88"></div>
+<div class="field"><label>收购成本（元） *</label><input id="i_cost" type="number" min="0" placeholder="0"></div><div class="field"><label>收购日期</label><input id="i_date" type="date"></div>
+<div class="field"><label>来源渠道</label><select id="i_source"><option>个人回收</option><option>同行批发</option><option>门店回收</option><option>线上回收</option><option>批量进货</option><option>其他</option></select></div><div class="field"><label>库存状态</label><select id="i_status"><option>待验机</option><option>库存</option><option>已上架</option><option>已售出</option><option>售后</option></select></div>
+<div class="field"><label>IMEI/序列号末四位（可选）</label><input id="i_tail" maxlength="4" placeholder="仅末四位"></div><div class="field"><label>备注</label><input id="i_note" placeholder="维修、瑕疵、配件等"></div>
+</div><div class="actions"><button onclick="addInventory()">保存设备</button><button class="secondary" onclick="toggleForm('invForm')">取消</button></div></div>
+<div class="card"><div class="row"><h2>设备列表</h2><input id="invSearch" style="max-width:240px" placeholder="搜索编号/型号" oninput="renderInventory()"></div><div class="tablewrap"><table><thead><tr><th>编号</th><th>设备</th><th>成色/电池</th><th>收购成本</th><th>库龄</th><th>状态/提醒</th><th>操作</th></tr></thead><tbody id="invRows"></tbody></table></div></div>
+</section>
+<section id="estimate" class="section">
+<h1>智能估价</h1><p class="muted small">输入近期可实现的成交价，不要把平台挂牌价直接当成交价。</p>
+<div class="card" style="max-width:760px"><div class="formgrid">
+<div class="field"><label>品牌/型号</label><input id="e_model" placeholder="iPhone 14 Pro 256GB"></div><div class="field"><label>成色/机况</label><input id="e_condition" placeholder="95新，电池 88%，无维修"></div>
+<div class="field"><label>预计实际成交价（元）</label><input id="e_price" type="number" placeholder="例如 3200"></div><div class="field"><label>维修成本（元）</label><input id="e_repair" type="number" value="0"></div>
+<div class="field"><label>配件/物流成本（元）</label><input id="e_ship" type="number" value="0"></div><div class="field"><label>平台费用（元）</label><input id="e_fee" type="number" value="0"></div>
+<div class="field"><label>其他成本（元）</label><input id="e_other" type="number" value="0"></div><div class="field"><label>目标利润（元）</label><input id="e_target" type="number" value="200"></div>
+</div><button onclick="estimate()">计算最高收购价</button><div id="estimateResult"></div></div>
+<div class="notice">估价公式：最高收购价 = 预计成交价 − 维修成本 − 配件物流 − 平台费用 − 其他成本 − 目标利润。估价结果仅是经营测算，不是实时行情保证。</div>
+</section>
+<section id="inspection" class="section">
+<div class="row"><div><h1>验机记录</h1><div class="muted small">功能项目需要实际测试；AI 图片不能代替硬件检测。</div></div><button onclick="toggleForm('checkForm')">＋ 新建验机</button></div>
+<div id="checkForm" class="card hidden" style="margin:15px 0"><h2>验机清单</h2><div class="formgrid">
+<div class="field"><label>内部编号 *</label><input id="c_id" placeholder="与库存编号一致"></div><div class="field"><label>检测日期</label><input id="c_date" type="date"></div>
+</div><div class="formgrid" id="checkFields"></div><div class="field"><label>风险/备注</label><textarea id="c_note" rows="2" placeholder="记录异常、维修史、拆修痕迹等"></textarea></div><button onclick="addCheck()">保存验机记录</button></div>
+<div class="card"><h2>最近验机记录</h2><div class="tablewrap"><table><thead><tr><th>日期</th><th>编号</th><th>检测项目</th><th>结论</th><th>备注</th></tr></thead><tbody id="checkRows"></tbody></table></div></div>
+</section>
+<section id="sales" class="section">
+<div class="row"><div><h1>销售与利润</h1><div class="muted small">售出后记录真实成交价和全部直接成本。</div></div><button onclick="toggleForm('saleForm')">＋ 登记销售</button></div>
+<div id="saleForm" class="card hidden" style="margin:15px 0"><h2>销售登记</h2><div class="formgrid">
+<div class="field"><label>内部编号 *</label><input id="s_id" placeholder="对应库存编号"></div><div class="field"><label>成交日期</label><input id="s_date" type="date"></div>
+<div class="field"><label>实际成交价（元）</label><input id="s_price" type="number"></div><div class="field"><label>维修成本（元）</label><input id="s_repair" type="number" value="0"></div>
+<div class="field"><label>配件物流（元）</label><input id="s_ship" type="number" value="0"></div><div class="field"><label>平台费用（元）</label><input id="s_fee" type="number" value="0"></div>
+<div class="field"><label>其他成本（元）</label><input id="s_other" type="number" value="0"></div><div class="field"><label>销售渠道</label><select id="s_channel"><option>闲鱼</option><option>微信朋友圈</option><option>线下门店</option><option>同行批发</option><option>其他</option></select></div>
+</div><button onclick="addSale()">保存销售记录并更新库存状态</button></div>
+<div class="card"><h2>销售明细</h2><div class="tablewrap"><table><thead><tr><th>日期</th><th>编号</th><th>成交价</th><th>总成本</th><th>实际净利润</th><th>渠道</th><th>利润判断</th></tr></thead><tbody id="saleRows"></tbody></table></div></div>
+</section>
+<section id="backup" class="section">
+<h1>数据与同步</h1><div class="card"><h2>当前版本数据</h2><p class="muted small">目前数据保存在当前浏览器/设备本机。清除浏览器数据或换设备前，请先导出备份。</p><div class="actions"><button onclick="exportData()">导出 JSON 备份</button><button class="secondary" onclick="document.getElementById('importFile').click()">导入备份</button><input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)"></div></div>
+<div class="card" style="margin-top:14px"><h2>云端同步（第 2 阶段）</h2><div class="notice">要让 iPhone 和 Windows 自动同步，需要创建云数据库并配置安全登录。当前演示版尚未启用云同步。</div><p><b>计划接入：</b> Supabase 云数据库 + 邮箱登录 + 行级数据权限。</p><p class="small muted">下一阶段会提供数据库初始化脚本和逐步配置说明。不要把数据库密钥发到公开聊天、截图或代码仓库。</p></div>
+</section>
+<footer>PhoneBoss AI 1.0 · 本地可运行原型 · 经营数据请定期备份</footer>
+</main>
+<script>
+const KEY='phoneboss_ai_v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"inventory":[],"checks":[],"sales":[]}');
+const $=id=>document.getElementById(id), val=id=>$(id).value.trim(), num=id=>Number($(id).value||0), today=()=>new Date().toISOString().slice(0,10);
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function money(n){return '¥'+Number(n||0).toLocaleString('zh-CN',{maximumFractionDigits:2})}
+function age(date){if(!date)return 0;return Math.max(0,Math.floor((new Date(today())-new Date(date+'T00:00:00'))/86400000))}
+function showTab(t){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===t));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===t));window.scrollTo(0,0)}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function toggleForm(id){$(id).classList.toggle('hidden')}
+function addInventory(){
+ const id=val('i_id');if(!id||!val('i_cost'))return alert('请填写内部编号和收购成本');
+ if(db.inventory.some(x=>x.id===id))return alert('这个内部编号已经存在，请检查。');
+ db.inventory.unshift({id,brand:val('i_brand'),model:val('i_model'),capacity:val('i_capacity'),condition:val('i_condition'),battery:num('i_battery'),cost:num('i_cost'),date:val('i_date')||today(),source:val('i_source'),status:val('i_status'),tail:val('i_tail'),note:val('i_note')});
+ $('invForm').classList.add('hidden');save();alert('设备已登记');
+}
+function renderInventory(){
+ const q=($('invSearch')?.value||'').toLowerCase();
+ const arr=db.inventory.filter(x=>(x.id+x.model+x.brand).toLowerCase().includes(q));
+ $('invRows').innerHTML=arr.length?arr.map(x=>{let a=age(x.date),old=x.status!=='已售出'&&a>30;return `<tr><td><b>${esc(x.id)}</b></td><td>${esc(x.brand)} ${esc(x.model)}<br><span class="muted">${esc(x.capacity)}</span></td><td>${esc(x.condition)} / ${x.battery||'—'}%</td><td>${money(x.cost)}</td><td>${x.status==='已售出'?'—':a+' 天'}</td><td><span class="tag ${old?'warn':'good'}">${old?'超过30天-复评':esc(x.status)}</span></td><td><button class="danger" onclick="deleteInv('${escAttr(x.id)}')">删除</button></td></tr>`}).join(''):'<tr><td colspan="7" class="empty">还没有设备，点击“新增设备”开始登记。</td></tr>';
+}
+function deleteInv(id){if(confirm('确定删除设备 '+id+'？相关销售记录不会自动删除。')){db.inventory=db.inventory.filter(x=>x.id!==id);save()}}
+function estimate(){
+ let p=num('e_price'),costs=num('e_repair')+num('e_ship')+num('e_fee')+num('e_other'),target=num('e_target'),max=p-costs-target;
+ if(!p)return alert('请先填写预计实际成交价');
+ $('estimateResult').innerHTML=`<div class="result"><div class="muted small">${esc(val('e_model'))} · ${esc(val('e_condition'))}</div><p>建议最高收购价</p><strong>${money(max)}</strong><p class="small">预计成交价 ${money(p)} − 预估成本 ${money(costs)} − 目标利润 ${money(target)}</p><span class="tag ${max>0?'good':'bad'}">${max>0?'按此价格以内收购可达到目标利润':'不建议按当前条件收购'}</span></div>`;
+}
+const checks=['外观','屏幕/触控','电池','摄像头','扬声器/麦克风','通话/网络','充电/接口','Face ID/指纹','账号退出/激活锁','部件与维修历史'];
+$('checkFields').innerHTML=checks.map((x,i)=>`<div class="field"><label>${x}</label><select id="ck${i}"><option>通过</option><option>异常</option><option>未测试</option><option>不适用</option></select></div>`).join('');
+function addCheck(){let id=val('c_id');if(!id)return alert('请填写内部编号');let items=checks.map((x,i)=>({name:x,value:$('ck'+i).value}));let bad=items.some(x=>x.value==='异常'||x.value==='未测试');db.checks.unshift({id,date:val('c_date')||today(),items,note:val('c_note'),result:items.some(x=>x.value==='异常')?'需谨慎/复检':bad?'尚未完成':'清单无异常'});$('checkForm').classList.add('hidden');save();alert('验机记录已保存。请确保所有项目都经过实际测试。')}
+function addSale(){
+ let id=val('s_id'),phone=db.inventory.find(x=>x.id===id);if(!id||!phone)return alert('找不到该内部编号，请先登记库存。');
+ if(phone.status==='已售出')return alert('该设备已经标记为售出。');
+ let price=num('s_price'),repair=num('s_repair'),ship=num('s_ship'),fee=num('s_fee'),other=num('s_other'),total=phone.cost+repair+ship+fee+other,profit=price-total;
+ if(!price)return alert('请填写实际成交价');
+ db.sales.unshift({id,date:val('s_date')||today(),price,cost:phone.cost,repair,ship,fee,other,total,profit,channel:val('s_channel')});
+ phone.status='已售出';phone.soldDate=val('s_date')||today();$('saleForm').classList.add('hidden');save();alert('销售已登记，实际净利润：'+money(profit)+(profit<200?'（低于你的 200 元目标）':''));
+}
+function renderSales(){$('saleRows').innerHTML=db.sales.length?db.sales.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.id)}</td><td>${money(x.price)}</td><td>${money(x.total)}</td><td><b>${money(x.profit)}</b></td><td>${esc(x.channel)}</td><td><span class="tag ${x.profit>=200?'good':'warn'}">${x.profit>=200?'达到目标':'低于200元'}</span></td></tr>`).join(''):'<tr><td colspan="7" class="empty">还没有销售记录。</td></tr>'}
+function renderChecks(){$('checkRows').innerHTML=db.checks.length?db.checks.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.id)}</td><td>${x.items.filter(i=>i.value==='异常').map(i=>esc(i.name)).join('、')||'未发现异常项'}<br><span class="muted">${x.items.filter(i=>i.value==='未测试').length} 项未测试</span></td><td><span class="tag ${x.result==='清单无异常'?'good':'warn'}">${esc(x.result)}</span></td><td>${esc(x.note||'')}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">还没有验机记录。</td></tr>'}
+function renderHome(){
+ let stock=db.inventory.filter(x=>x.status!=='已售出'),sold=db.inventory.filter(x=>x.status==='已售出'),old=stock.filter(x=>age(x.date)>30),revenue=db.sales.reduce((a,x)=>a+x.price,0),profit=db.sales.reduce((a,x)=>a+x.profit,0),cost=stock.reduce((a,x)=>a+x.cost,0),avg=stock.length?Math.round(stock.reduce((a,x)=>a+age(x.date),0)/stock.length):0;
+ $('mStock').textContent=stock.length;$('mCost').textContent=money(cost);$('mRevenue').textContent=money(revenue);$('mProfit').textContent=money(profit);$('mOld').textContent=old.length;$('mSold').textContent=sold.length;$('mAge').textContent=avg;
+ $('alerts').innerHTML=old.length?old.map(x=>`<p><span class="tag warn">复评</span> ${esc(x.id)} · ${esc(x.model)} · 已库存 ${age(x.date)} 天</p>`).join(''):'目前没有超过 30 天的库存。';
+}
+function renderAll(){renderHome();renderInventory();renderSales();renderChecks()}
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='PhoneBoss_AI_备份_'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.inventory)||!Array.isArray(x.sales)||!Array.isArray(x.checks))throw 0;if(confirm('导入会覆盖当前浏览器数据，确定继续？')){db=x;save();alert('备份导入成功')}}catch(_){alert('文件格式不正确，无法导入')}};r.readAsText(f)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function escAttr(s){return esc(s).replace(/"/g,'&quot;')}
+$('i_date').value=today();$('c_date').value=today();$('s_date').value=today();
+renderAll();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
